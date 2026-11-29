@@ -1,0 +1,278 @@
+<title>Book Club Site Preview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a library-card notebook. Home = intro, up-next card, readers, meeting log. Each meeting has its own page (#meeting-N). */
+:root{
+  --bg:#f2f3ef; --surface:#ffffff; --ink:#1b2330; --muted:#5a6472; --line:#d5d9d2;
+  --accent:#2c5a86; --stamp:#b3362b; --chip:#e4ebf2;
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"Literata", Georgia, "Times New Roman", serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13181f; --surface:#1b222c; --ink:#e7eaee; --muted:#9aa4b1; --line:#2d3643;
+  --accent:#7fb0e0; --stamp:#e87a6e; --chip:#22303f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13181f; --surface:#1b222c; --ink:#e7eaee; --muted:#9aa4b1; --line:#2d3643;
+  --accent:#7fb0e0; --stamp:#e87a6e; --chip:#22303f; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:980px;margin:0 auto}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ph{background:var(--chip);border:1px dashed var(--accent);border-radius:3px;padding:0 4px;font-style:normal}
+.ph-note{font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--chip);border:1px dashed var(--accent);padding:10px 14px;border-radius:6px;margin:16px 0 0}
+
+header.site{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:20px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;text-decoration:none;color:var(--ink);letter-spacing:-.01em}
+nav{display:flex;gap:20px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(44px,8vw,84px);font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-family:var(--body);font-weight:400;font-style:italic;letter-spacing:-.01em;color:var(--accent)}
+.hero p{margin:0;color:var(--muted);max-width:42ch}
+.stats{display:flex;gap:28px;margin-top:20px;flex-wrap:wrap}
+.stats b{display:block;font-family:var(--display);font-size:32px;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* up next: library checkout card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px;position:relative;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);background-position:0 56px}
+.card .label{margin-bottom:10px}
+.card h2{font-size:28px}
+.card .by{font-style:italic;color:var(--muted);margin:2px 0 16px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-family:var(--mono);font-size:13.5px}
+.card dt{color:var(--muted)}
+.card dd{margin:0}
+.stamp{position:absolute;right:18px;top:18px;transform:rotate(-8deg);border:2px solid var(--stamp);color:var(--stamp);
+  font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.08em;padding:4px 8px;text-transform:uppercase;border-radius:3px;background:var(--surface)}
+
+section.block{padding-block:48px;border-top:1px solid var(--line)}
+section.block > h2{font-size:32px;margin-bottom:6px}
+section.block > .lede{color:var(--muted);margin:0 0 28px;max-width:60ch}
+
+.readers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px}
+.reader{display:flex;gap:14px;align-items:flex-start}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#fff;font-size:18px}
+.reader h3{font-size:18px}
+.reader p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.5}
+.reader .fav{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:6px}
+
+/* meeting log */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar button{font-family:var(--mono);font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.toolbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.log{list-style:none;margin:0;padding:0}
+.log li a{display:grid;grid-template-columns:44px 1fr auto;gap:18px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.log li a:hover .t{color:var(--accent)}
+.spine{width:44px;height:62px;border-radius:2px 4px 4px 2px;box-shadow:inset 4px 0 0 rgba(0,0,0,.18)}
+.log .t{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2}
+.log .s{font-size:14.5px;color:var(--muted)}
+.log .r{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.log .r small{display:block;color:var(--muted)}
+
+/* meeting page */
+.back{display:inline-block;margin-top:28px;font-family:var(--mono);font-size:13px;text-decoration:none}
+.mtg{display:grid;grid-template-columns:220px 1fr;gap:44px;padding-block:32px 56px}
+.cover{aspect-ratio:2/3;max-width:100%;border-radius:3px 8px 8px 3px;padding:22px 18px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:inset 8px 0 0 rgba(0,0,0,.2), 0 12px 30px rgba(0,0,0,.18)}
+.cover b{font-family:var(--display);font-size:24px;line-height:1.1}
+.cover span{font-family:var(--body);font-style:italic;font-size:14px;opacity:.9}
+.mtg h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+.mtg .by{font-style:italic;color:var(--muted);font-size:19px;margin:6px 0 4px}
+.mtg .meta{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;gap:6px 18px;flex-wrap:wrap;margin:12px 0 28px}
+.mtg h2{font-size:20px;margin:32px 0 8px}
+.mtg p{max-width:65ch;margin:0 0 12px}
+.mtg ol{padding-left:22px;max-width:62ch}
+.mtg ol li{margin-bottom:6px}
+.scores{display:grid;gap:8px;max-width:440px}
+.score{display:grid;grid-template-columns:90px 1fr 34px;gap:12px;align-items:center;font-family:var(--mono);font-size:13px}
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.score b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+blockquote{margin:16px 0;padding-left:16px;border-left:3px solid var(--stamp);font-style:italic;max-width:60ch}
+blockquote cite{display:block;font-style:normal;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:4px}
+
+footer{padding-block:32px 48px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr;padding-block:36px 28px;gap:28px}
+  .mtg{grid-template-columns:1fr;gap:24px}
+  .cover{width:170px}
+  .log li a{grid-template-columns:36px 1fr;gap:14px}
+  .spine{width:36px;height:52px}
+  .log .r{grid-column:2;text-align:left}
+  .log .r small{display:inline;margin-left:8px}
+}
+@media (prefers-reduced-motion:no-preference){ #app{animation:fade .25s ease} }
+@keyframes fade{from{opacity:.6}to{opacity:1}}
+</style>
+
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#">The Margin Notes</a>
+    <nav aria-label="Main">
+      <a href="#">Home</a>
+      <a href="#up-next">Up next</a>
+      <a href="#readers">Readers</a>
+      <a href="#log">Past books</a>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <footer>Preview build. Everything marked with a dashed box is a placeholder to replace with your club's real details.</footer>
+</div>
+
+<script>
+// ---- Placeholder data: replace with the club's real details ----
+const club = {
+  name: "The Margin Notes",
+  tagline: "A small group of friends reading one book a month and arguing about it over dinner.",
+  where: "Rotating living rooms, last Thursday of the month",
+};
+const readers = [
+  {n:"Celeste", role:"Founder & host", c:"#2c5a86", bio:"Started the club. Picks the snacks and keeps everyone on schedule.", fav:"Placeholder favorite"},
+  {n:"Member Two", role:"Member", c:"#7a4b8c", bio:"Reads the last page first. Always brings a bookmark full of notes.", fav:"Placeholder favorite"},
+  {n:"Member Three", role:"Member", c:"#3f7a5a", bio:"Joined for the books, stayed for the potluck.", fav:"Placeholder favorite"},
+  {n:"Member Four", role:"Member", c:"#b3612b", bio:"Listens on audiobook during the commute and has opinions about narrators.", fav:"Placeholder favorite"},
+  {n:"Member Five", role:"Member", c:"#8a3b4a", bio:"The club's resident poetry advocate.", fav:"Placeholder favorite"},
+  {n:"Member Six", role:"Member", c:"#4b6478", bio:"Takes the most notes. Has never once finished on time.", fav:"Placeholder favorite"},
+];
+const upNext = {title:"Book title", author:"Author name", date:"Thursday, December 18, 2026", host:"Celeste", where:"Celeste's place", pages:"312 pages", reading:"Whole book", c:"#2c5a86"};
+// Each meeting = one page, like the weekly pages on the reference site
+const meetings = [
+  {id:6, title:"Book Six", author:"Author name", genre:"Fiction", date:"Thursday, November 20, 2026", host:"Member Six", c:"#3f7a5a", pages:280,
+   summary:"A short summary of the book goes here: what it's about and why the club picked it.",
+   notes:"Discussion notes go here. What people loved, what split the room, and the tangent about everyone's childhood that took up half the evening.",
+   quote:{t:"A favorite line someone read aloud goes here.", by:"Member Three"},
+   questions:["Which character changed the most, and was it believable?","Would the book work told from a different point of view?","What would you ask the author?"],
+   scores:{"Celeste":4,"Member Two":3.5,"Member Three":5,"Member Four":4,"Member Five":3,"Member Six":4.5}},
+  {id:5, title:"Book Five", author:"Author name", genre:"Memoir", date:"Thursday, October 30, 2026", host:"Member Five", c:"#8a3b4a", pages:240,
+   summary:"A short summary of the book goes here.", notes:"Discussion notes go here.",
+   quote:{t:"A favorite line goes here.", by:"Member Five"},
+   questions:["What surprised you most?","Did the author earn the ending?"],
+   scores:{"Celeste":4.5,"Member Two":4,"Member Three":4,"Member Four":3.5,"Member Five":5}},
+  {id:4, title:"Book Four", author:"Author name", genre:"Mystery", date:"Thursday, September 25, 2026", host:"Member Four", c:"#b3612b", pages:368,
+   summary:"A short summary of the book goes here.", notes:"Discussion notes go here.",
+   questions:["Who guessed the twist, and when?"],
+   scores:{"Celeste":3.5,"Member Two":3,"Member Four":4,"Member Five":2.5,"Member Six":3}},
+  {id:3, title:"Book Three", author:"Author name", genre:"Fiction", date:"Thursday, August 28, 2026", host:"Member Three", c:"#4b6478", pages:304,
+   summary:"A short summary of the book goes here.", notes:"Discussion notes go here.",
+   questions:["Which setting would you most want to visit?"],
+   scores:{"Celeste":4,"Member Two":4.5,"Member Three":4,"Member Six":4}},
+  {id:2, title:"Book Two", author:"Author name", genre:"Nonfiction", date:"Thursday, July 31, 2026", host:"Member Two", c:"#7a4b8c", pages:416,
+   summary:"A short summary of the book goes here.", notes:"Discussion notes go here.",
+   questions:["Did this change how you think about anything?"],
+   scores:{"Celeste":3,"Member Two":4,"Member Three":3.5,"Member Four":3}},
+  {id:1, title:"Book One", author:"Author name", genre:"Fiction", date:"Thursday, June 26, 2026", host:"Celeste", c:"#2c5a86", pages:256,
+   summary:"The club's first pick. A short summary goes here.", notes:"Notes from the very first meeting go here.",
+   questions:["Why did we pick this one first?"],
+   scores:{"Celeste":4,"Member Two":4,"Member Three":4.5,"Member Four":3.5,"Member Five":4,"Member Six":4}},
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const avg = m => { const v = Object.values(m.scores); return v.reduce((a,b)=>a+b,0)/v.length; };
+const initials = n => n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+let genre = "All";
+
+function home(){
+  const genres = ["All", ...new Set(meetings.map(m=>m.genre))];
+  const list = meetings.filter(m => genre==="All" || m.genre===genre);
+  const totalPages = meetings.reduce((a,m)=>a+m.pages,0);
+  return `
+  <div class="hero">
+    <div>
+      <h1>${esc(club.name.split(" ").slice(0,-1).join(" "))} <em>${esc(club.name.split(" ").slice(-1))}</em></h1>
+      <p style="margin-top:18px">${esc(club.tagline)} <span class="ph">placeholder</span></p>
+      <div class="stats" aria-label="Club stats">
+        <div><b>${meetings.length}</b><span class="label">books read</span></div>
+        <div><b>${totalPages.toLocaleString()}</b><span class="label">pages turned</span></div>
+        <div><b>${readers.length}</b><span class="label">readers</span></div>
+      </div>
+    </div>
+    <div class="card" id="up-next">
+      <span class="stamp">Due ${esc(upNext.date.split(", ")[1])}</span>
+      <div class="label">Up next</div>
+      <h2>${esc(upNext.title)}</h2>
+      <div class="by">by ${esc(upNext.author)}</div>
+      <dl>
+        <dt>Meeting</dt><dd>${esc(upNext.date)}</dd>
+        <dt>Host</dt><dd>${esc(upNext.host)}</dd>
+        <dt>Where</dt><dd>${esc(upNext.where)}</dd>
+        <dt>Read</dt><dd>${esc(upNext.reading)} · ${esc(upNext.pages)}</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="ph-note">Preview: club name, books, members and dates are all placeholders. The real ones go here once you send them.</p>
+
+  <section class="block" id="readers">
+    <h2>Meet the readers</h2>
+    <p class="lede">${esc(club.where)}. <span class="ph">placeholder</span></p>
+    <div class="readers">
+      ${readers.map(r=>`<div class="reader">
+        <div class="avatar" style="background:${r.c}" aria-hidden="true">${initials(r.n)}</div>
+        <div><h3>${esc(r.n)}</h3><div class="label">${esc(r.role)}</div><p>${esc(r.bio)}</p><div class="fav">Favorite: ${esc(r.fav)}</div></div>
+      </div>`).join("")}
+    </div>
+  </section>
+
+  <section class="block" id="log">
+    <h2>Books we've read</h2>
+    <p class="lede">Newest first. Open a book for the meeting notes, discussion questions and everyone's ratings.</p>
+    <div class="toolbar" role="group" aria-label="Filter by genre">
+      ${genres.map(g=>`<button type="button" data-genre="${esc(g)}" aria-pressed="${g===genre}">${esc(g)}</button>`).join("")}
+    </div>
+    <ul class="log">
+      ${list.map(m=>`<li><a href="#meeting-${m.id}">
+        <div class="spine" style="background:${m.c}"></div>
+        <div><div class="t">${esc(m.title)}</div><div class="s">${esc(m.author)} · ${esc(m.genre)} · hosted by ${esc(m.host)}</div></div>
+        <div class="r">★ ${avg(m).toFixed(1)}<small>${esc(m.date.split(", ").slice(1).join(", "))}</small></div>
+      </a></li>`).join("")}
+    </ul>
+  </section>`;
+}
+
+function meeting(m){
+  const sc = Object.entries(m.scores);
+  return `
+  <a class="back" href="#log">← All books</a>
+  <article class="mtg">
+    <div><div class="cover" style="background:${m.c}"><b>${esc(m.title)}</b><span>${esc(m.author)}</span></div></div>
+    <div style="min-width:0">
+      <div class="label">Meeting ${m.id} · ${esc(m.genre)}</div>
+      <h1>${esc(m.title)}</h1>
+      <div class="by">by ${esc(m.author)}</div>
+      <div class="meta"><span>${esc(m.date)}</span><span>Hosted by ${esc(m.host)}</span><span>${m.pages} pages</span><span>Club rating ★ ${avg(m).toFixed(1)} / 5</span></div>
+      <h2>About the book</h2><p>${esc(m.summary)}</p>
+      <h2>What we talked about</h2><p>${esc(m.notes)}</p>
+      ${m.quote?`<blockquote>${esc(m.quote.t)}<cite>Read aloud by ${esc(m.quote.by)}</cite></blockquote>`:""}
+      <h2>Discussion questions</h2><ol>${m.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
+      <h2>Ratings</h2>
+      <div class="scores">${sc.map(([n,v])=>`<div class="score"><span>${esc(n.split(" ")[0]==="Member"?n.replace("Member ","M. "):n)}</span><div class="bar"><i style="width:${v/5*100}%"></i></div><b>${v.toFixed(1)}</b></div>`).join("")}</div>
+      <p class="ph-note">Placeholder meeting. Swap in the real book, date, notes and ratings.</p>
+    </div>
+  </article>`;
+}
+
+const app = document.getElementById("app");
+function render(){
+  const h = location.hash.slice(1);
+  const mm = /^meeting-(\d+)$/.exec(h);
+  const m = mm && meetings.find(x=>x.id==mm[1]);
+  if(m){ app.innerHTML = meeting(m); document.title = m.title+" · "+club.name; window.scrollTo(0,0); return; }
+  app.innerHTML = home(); document.title = club.name;
+  if(h){ const el=document.getElementById(h); if(el) el.scrollIntoView(); }
+}
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-genre]"); if(!b) return;
+  genre = b.dataset.genre;
+  const y = window.scrollY; app.innerHTML = home(); window.scrollTo(0,y);
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
