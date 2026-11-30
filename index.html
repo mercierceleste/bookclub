@@ -55,6 +55,11 @@ nav a:hover{color:var(--accent)}
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-family:var(--mono);font-size:13.5px}
 .card dt{color:var(--muted)}
 .card dd{margin:0}
+.sched{list-style:none;margin:0;padding:0;display:grid;gap:14px;background:var(--surface);position:relative}
+.sched li{display:grid;gap:2px;padding-left:14px;border-left:3px solid var(--accent)}
+.sched b{font-family:var(--mono);font-weight:500;font-size:13.5px}
+.sched .goal{font-size:16px}
+.sched .where{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
 .stamp{position:absolute;right:18px;top:18px;transform:rotate(-8deg);border:2px solid var(--stamp);color:var(--stamp);
   font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.08em;padding:4px 8px;text-transform:uppercase;border-radius:3px;background:var(--surface)}
 
@@ -123,7 +128,7 @@ footer{padding-block:32px 48px;border-top:1px solid var(--line);font-family:var(
 
 <div class="wrap">
   <header class="site">
-    <a class="brand" href="#">The Margin Notes</a>
+    <a class="brand" href="#">New Chapter Club</a>
     <nav aria-label="Main">
       <a href="#">Home</a>
       <a href="#up-next">Up next</a>
@@ -138,9 +143,9 @@ footer{padding-block:32px 48px;border-top:1px solid var(--line);font-family:var(
 <script>
 // ---- Placeholder data: replace with the club's real details ----
 const club = {
-  name: "The Margin Notes",
-  tagline: "A small group of friends reading one book a month and arguing about it over dinner.",
-  where: "Rotating living rooms, last Thursday of the month",
+  name: "New Chapter Club",
+  tagline: "A group of friends who all recently moved to New York, starting a new chapter together one book at a time.",
+  where: "We meet Sundays at 4pm",
 };
 const readers = [
   {n:"Carolyn Casey", c:"#2c5a86", bio:"bio", fav:"Placeholder favorite"},
@@ -151,7 +156,11 @@ const readers = [
   {n:"Sarah Ben Tkhayet", c:"#4b6478", bio:"bio", fav:"Placeholder favorite"},
   {n:"Violette Mercier", c:"#5a7a2c", bio:"bio", fav:"Placeholder favorite"},
 ];
-const upNext = {title:"Book title", author:"Author name", date:"Thursday, December 18, 2026", host:"Celeste", where:"Celeste's place", pages:"312 pages", reading:"Whole book", c:"#2c5a86"};
+const upNext = {title:"Jazz", author:"Toni Morrison", c:"#2c5a86",
+  meetings:[
+    {date:"Saturday, December 12", short:"Dec 12", time:"4pm", where:"Location TBD", goal:"Read up to page 80"},
+    {date:"Sunday, January 10", short:"Jan 10", time:"4pm", where:"Location TBD", goal:"Finish the book"},
+  ]};
 // Each meeting = one page, like the weekly pages on the reference site
 const meetings = [
   {id:6, title:"Book Six", author:"Author name", genre:"Fiction", date:"Thursday, November 20, 2026", host:"Member Six", c:"#3f7a5a", pages:280,
@@ -196,7 +205,7 @@ function home(){
   <div class="hero">
     <div>
       <h1>${esc(club.name.split(" ").slice(0,-1).join(" "))} <em>${esc(club.name.split(" ").slice(-1))}</em></h1>
-      <p style="margin-top:18px">${esc(club.tagline)} <span class="ph">placeholder</span></p>
+      <p style="margin-top:18px">${esc(club.tagline)}</p>
       <div class="stats" aria-label="Club stats">
         <div><b>${meetings.length}</b><span class="label">books read</span></div>
         <div><b>${totalPages.toLocaleString()}</b><span class="label">pages turned</span></div>
@@ -204,23 +213,20 @@ function home(){
       </div>
     </div>
     <div class="card" id="up-next">
-      <span class="stamp">Due ${esc(upNext.date.split(", ")[1])}</span>
-      <div class="label">Up next</div>
+      <span class="stamp">Next: ${esc(upNext.meetings[0].short)}</span>
+      <div class="label">Now reading</div>
       <h2>${esc(upNext.title)}</h2>
       <div class="by">by ${esc(upNext.author)}</div>
-      <dl>
-        <dt>Meeting</dt><dd>${esc(upNext.date)}</dd>
-        <dt>Host</dt><dd>${esc(upNext.host)}</dd>
-        <dt>Where</dt><dd>${esc(upNext.where)}</dd>
-        <dt>Read</dt><dd>${esc(upNext.reading)} · ${esc(upNext.pages)}</dd>
-      </dl>
+      <ol class="sched">
+        ${upNext.meetings.map(m=>`<li><b>${esc(m.date)} · ${esc(m.time)}</b><span class="goal">${esc(m.goal)}</span><span class="where">${esc(m.where)}</span></li>`).join("")}
+      </ol>
     </div>
   </div>
-  <p class="ph-note">Preview: club name, books, members and dates are all placeholders. The real ones go here once you send them.</p>
+  <p class="ph-note">The past books below are still placeholders.</p>
 
   <section class="block" id="readers">
     <h2>Meet the readers</h2>
-    <p class="lede">${esc(club.where)}. <span class="ph">placeholder</span></p>
+    <p class="lede">${esc(club.where)}.</p>
     <div class="readers">
       ${readers.map(r=>`<div class="reader">
         <div class="avatar" style="background:${r.c}" aria-hidden="true">${initials(r.n)}</div>
