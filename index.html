@@ -143,12 +143,13 @@ const club = {
   where: "Rotating living rooms, last Thursday of the month",
 };
 const readers = [
-  {n:"Celeste", role:"Founder & host", c:"#2c5a86", bio:"Started the club. Picks the snacks and keeps everyone on schedule.", fav:"Placeholder favorite"},
-  {n:"Member Two", role:"Member", c:"#7a4b8c", bio:"Reads the last page first. Always brings a bookmark full of notes.", fav:"Placeholder favorite"},
-  {n:"Member Three", role:"Member", c:"#3f7a5a", bio:"Joined for the books, stayed for the potluck.", fav:"Placeholder favorite"},
-  {n:"Member Four", role:"Member", c:"#b3612b", bio:"Listens on audiobook during the commute and has opinions about narrators.", fav:"Placeholder favorite"},
-  {n:"Member Five", role:"Member", c:"#8a3b4a", bio:"The club's resident poetry advocate.", fav:"Placeholder favorite"},
-  {n:"Member Six", role:"Member", c:"#4b6478", bio:"Takes the most notes. Has never once finished on time.", fav:"Placeholder favorite"},
+  {n:"Carolyn Casey", c:"#2c5a86", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Celeste Mercier", c:"#7a4b8c", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Lia De Valenzuela", c:"#3f7a5a", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Nicole Craighead", c:"#b3612b", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Sara Serrano", c:"#8a3b4a", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Sarah Ben Tkhayet", c:"#4b6478", bio:"bio", fav:"Placeholder favorite"},
+  {n:"Violette Mercier", c:"#5a7a2c", bio:"bio", fav:"Placeholder favorite"},
 ];
 const upNext = {title:"Book title", author:"Author name", date:"Thursday, December 18, 2026", host:"Celeste", where:"Celeste's place", pages:"312 pages", reading:"Whole book", c:"#2c5a86"};
 // Each meeting = one page, like the weekly pages on the reference site
@@ -223,7 +224,7 @@ function home(){
     <div class="readers">
       ${readers.map(r=>`<div class="reader">
         <div class="avatar" style="background:${r.c}" aria-hidden="true">${initials(r.n)}</div>
-        <div><h3>${esc(r.n)}</h3><div class="label">${esc(r.role)}</div><p>${esc(r.bio)}</p><div class="fav">Favorite: ${esc(r.fav)}</div></div>
+        <div><h3>${esc(r.n)}</h3><p>${esc(r.bio)}</p><div class="fav">Favorite: ${esc(r.fav)}</div></div>
       </div>`).join("")}
     </div>
   </section>
